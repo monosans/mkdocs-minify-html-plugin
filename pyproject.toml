@@ -61,7 +61,7 @@ test = [
   "pytest==9.2.0",
 ]
 test-ci = [
-  "pytest-github-actions-annotate-failures==0.4.2",
+  "pytest-github-actions-annotate-failures==0.4.3",
   { include-group = "test" },
 ]
 
