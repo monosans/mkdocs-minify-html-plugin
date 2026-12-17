@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+import os
 import re
+import signal
+import sys
+import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -161,3 +166,97 @@ def test_each_option_reaches_minify_html(
 
 def test_option_cases_cover_every_option() -> None:
     assert OPTION_CASES.keys() == _default_config().keys()
+
+
+THREADS = 8
+
+ROUNDS = 3
+
+# Over a MiB of input and more of work buffers, so that minifying also
+# allocates blocks big enough for the allocator to map them on their own.
+BIG_PAGE = (
+    "<p>  Text   with   <b>spaces</b>  </p>\n<!-- comment -->\n"
+    "<style>p  {  color :  red ;  }</style>\n<script>const  answer  =  42 ;</script>\n"
+) * 12_000
+
+# Generous, since the wheels are also tested under QEMU.
+CHILD_DEADLINE = 120
+
+
+def test_short_lived_threads_minify_and_hand_over_minifiers() -> None:
+    expected = Minifier(**_default_config()).minify(BIG_PAGE)
+    results: list[str] = []
+    # Made on the worker threads, used and freed on this one.
+    minifiers: list[Minifier] = []
+    errors: list[str] = []
+    lock = threading.Lock()
+
+    def work() -> None:
+        try:
+            minifier = Minifier(**_default_config())
+            html = minifier.minify(BIG_PAGE)
+            with lock:
+                results.append(html)
+                minifiers.append(minifier)
+        except Exception as exc:
+            with lock:
+                errors.append(repr(exc))
+
+    for _ in range(ROUNDS):
+        threads = [threading.Thread(target=work) for _ in range(THREADS)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+    assert not errors
+    assert results == [expected] * (ROUNDS * THREADS)
+    assert all(minifier.minify(PAGE) == minifiers[0].minify(PAGE) for minifier in minifiers)
+
+
+if sys.platform != "win32":
+
+    def _wait(pids: list[int]) -> list[int]:
+        codes: dict[int, int] = {}
+        deadline = time.monotonic() + CHILD_DEADLINE
+        while time.monotonic() < deadline:
+            for pid in pids:
+                if pid not in codes:
+                    done, status = os.waitpid(pid, os.WNOHANG)
+                    if done:
+                        codes[pid] = os.waitstatus_to_exitcode(status)
+            if len(codes) == len(pids):
+                return [codes[pid] for pid in pids]
+            time.sleep(0.01)
+        hung = [pid for pid in pids if pid not in codes]
+        for pid in hung:
+            os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
+        pytest.fail(f"children {hung} hung")
+
+    @pytest.mark.filterwarnings("ignore:This process:DeprecationWarning")
+    def test_child_forked_while_threads_minify_can_minify() -> None:
+        minifier = Minifier(**_default_config())
+        expected = minifier.minify(PAGE)
+        stop = threading.Event()
+
+        def churn() -> None:
+            while not stop.is_set():
+                minifier.minify(PAGE)
+
+        threads = [threading.Thread(target=churn) for _ in range(THREADS)]
+        for thread in threads:
+            thread.start()
+        try:
+            pids: list[int] = []
+            for _ in range(ROUNDS):
+                pid = os.fork()
+                if pid == 0:
+                    ok = all(minifier.minify(PAGE) == expected for _ in range(ROUNDS))
+                    os._exit(0 if ok else 1)
+                pids.append(pid)
+            assert _wait(pids) == [0] * ROUNDS
+        finally:
+            stop.set()
+            for thread in threads:
+                thread.join()
