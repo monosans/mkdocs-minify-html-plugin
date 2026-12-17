@@ -2,6 +2,10 @@
 
 [Semantic Versioning](https://semver.org/)
 
+## [0.3.20] - 2026-12-17
+
+- Build the wheels with profile-guided optimization and mimalloc. Minifying is about 30% faster on glibc Linux, 42-54% faster on macOS and Windows, and about 60% faster on musl. The process takes 7-13 MiB more memory on Linux and 2-6 MiB more on Windows. The manylinux2014 wheels for armv7, ppc64, ppc64le and s390x keep the system allocator.
+
 ## [0.3.19] - 2026-11-15
 
 - Declare the MIT license in the package metadata. The wheels and the sdist had no license field, so PyPI showed none and license checkers reported the plugin as unknown.
