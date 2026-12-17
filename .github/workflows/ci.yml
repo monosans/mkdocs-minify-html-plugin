@@ -285,7 +285,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: encode/httpx
-          ref: 16f349ef852635f79ded8e67f103dc5dba5e5ffa
+          ref: 16f349ef852635f79ded8e67f103dc5dba5e5ffa # gh-pages
           path: pgo/sites/httpx
           sparse-checkout: "**/*.html"
           sparse-checkout-cone-mode: false
@@ -294,7 +294,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: mkdocs/mkdocs
-          ref: 2d44ad3c584c6974645d501c0c9cd636aacebce1
+          ref: 2d44ad3c584c6974645d501c0c9cd636aacebce1 # gh-pages
           path: pgo/sites/mkdocs
           sparse-checkout: "**/*.html"
           sparse-checkout-cone-mode: false
