@@ -5,6 +5,7 @@ use pyo3::prelude::*;
 
 // mimalloc makes minifying faster than every system allocator, for a little
 // more memory.
+#[cfg(feature = "mimalloc")]
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 

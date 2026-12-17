@@ -101,6 +101,10 @@ jobs:
             pgo-platform: linux/arm/v7
             qemu: true
             manylinux: "2_17"
+            # The manylinux2014 cross compilers for these targets are GCC 4.8,
+            # which has no stdatomic.h for mimalloc, so their wheels keep the
+            # system allocator.
+            system-allocator: true
           - target: armv7-unknown-linux-gnueabihf
             runner: ubuntu-26.04
             pgo: true
@@ -114,6 +118,7 @@ jobs:
           - target: powerpc64-unknown-linux-gnu
             runner: ubuntu-26.04
             manylinux: "2_17"
+            system-allocator: true
           - target: powerpc64le-unknown-linux-gnu
             runner: ubuntu-26.04
             pgo: true
@@ -121,6 +126,7 @@ jobs:
             pgo-platform: linux/ppc64le
             qemu: true
             manylinux: "2_17"
+            system-allocator: true
           - target: powerpc64le-unknown-linux-gnu
             runner: ubuntu-26.04
             pgo: true
@@ -142,6 +148,7 @@ jobs:
             pgo-platform: linux/s390x
             qemu: true
             manylinux: "2_17"
+            system-allocator: true
           - target: s390x-unknown-linux-gnu
             runner: ubuntu-26.04
             pgo: true
@@ -304,7 +311,7 @@ jobs:
           RUSTFLAGS: -Cprofile-generate${{ matrix.target == 'aarch64-pc-windows-msvc' && ' -Clinker=rust-lld' || '' }}
         with:
           maturin-version: 1.16.0
-          args: --interpreter 3.14 --out pgo --release
+          args: --interpreter 3.14 --out pgo --release${{ matrix.system-allocator && ' --no-default-features' || '' }}
           target: ${{ matrix.target }}
           manylinux: ${{ matrix.manylinux || 'auto' }}
           container: ${{ matrix.container }}
@@ -343,7 +350,7 @@ jobs:
           # matrix.pypy lists the PyPy interpreters to build for. In the
           # manylinux 2_28 images, pypy3.11 is PyPy 7.3 (pp73), already built in
           # 2_17, so PyPy 3.11 8.0 (pp80) is passed by path.
-          args: --compatibility pypi --interpreter '${{ format('3.11 3.12 3.13 3.14 3.14t 3.15 3.15t{0}', matrix.pypy && format(' {0}', matrix.pypy) || '') }}' --out dist --release
+          args: --compatibility pypi --interpreter '${{ format('3.11 3.12 3.13 3.14 3.14t 3.15 3.15t{0}', matrix.pypy && format(' {0}', matrix.pypy) || '') }}' --out dist --release${{ matrix.system-allocator && ' --no-default-features' || '' }}
           target: ${{ matrix.target }}
           manylinux: ${{ matrix.manylinux || 'auto' }}
           container: ${{ matrix.container }}
