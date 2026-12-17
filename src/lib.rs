@@ -3,6 +3,11 @@
 
 use pyo3::prelude::*;
 
+// mimalloc makes minifying faster than every system allocator, for a little
+// more memory.
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 #[pymodule]
 mod _minify_html {
     use pyo3::prelude::*;
