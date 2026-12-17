@@ -278,9 +278,10 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: third-party-licenses
-      # Profile-guided optimization: instrumented wheels minify the pages of two
+      # Profile-guided optimization: instrumented wheels minify the pages of
       # built MkDocs sites and record which code is hot, and every wheel of the
-      # target is compiled with their merged profile. PyO3 compiles some
+      # target is compiled with their merged profile. The sites cover Material
+      # with mkdocstrings API pages and the default theme. PyO3 compiles some
       # functions differently for each CPython version, and a function takes
       # only the counts of identical code, so every version trains a wheel of
       # its own. Linux wheels are trained in a container of their architecture,
@@ -304,6 +305,15 @@ jobs:
           ref: 2d44ad3c584c6974645d501c0c9cd636aacebce1 # gh-pages
           path: pgo/sites/mkdocs
           sparse-checkout: "**/*.html"
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - if: ${{ matrix.pgo }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: pydantic/pydantic
+          ref: ac8d9fa0ca1d0d016df56ed8eb2ba7d609c2be13 # docs-site
+          path: pgo/sites/pydantic
+          sparse-checkout: dev/**/*.html
           sparse-checkout-cone-mode: false
           persist-credentials: false
       # Apple Clang can't read the profiles of rustc's LLVM, so C code goes
