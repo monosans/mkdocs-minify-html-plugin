@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     env:
       # renovate: datasource=github-releases depName=messense/cargo-portable extractVersion=^v(?<version>.+)$
-      CARGO_PORTABLE_VERSION: 0.7.3
+      CARGO_PORTABLE_VERSION: 0.8.0
       CARGO_PORTABLE_TARGET: ${{ matrix.portable }}
     strategy:
       matrix:
@@ -159,8 +159,10 @@ jobs:
             container: "off"
             portable: powerpc64le-unknown-linux-musl
             manylinux: musllinux_1_2
-          # Built with cargo-portable, the instrumented s390x wheel writes no
-          # profile, so s390x builds with GCC in maturin's images. The
+          # rustup's s390x profiler runtime registers its constructor in .ctors,
+          # which rust-lld doesn't run, so a cargo-portable build there writes
+          # no profile (https://github.com/messense/cargo-portable/pull/59).
+          # s390x builds with GCC in maturin's images instead. The
           # manylinux2014 one has GCC 4.8, which has no stdatomic.h for
           # mimalloc, so the manylinux_2_28 wheel is built too, with it.
           - target: s390x-unknown-linux-gnu
@@ -291,13 +293,10 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: third-party-licenses
-      # clang false leaves the compiler to cargo-portable, which then uses the
-      # Clang it bundles instead of the runner's older one.
-      - if: ${{ matrix.portable && matrix.container == 'off' }}
-        uses: messense/setup-cargo-portable@50060d1451cba7ab988ffee5b792d51bda57d1e9 # v1
-        with:
-          version: ${{ env.CARGO_PORTABLE_VERSION }}
-          clang: "false"
+      - if: ${{ matrix.portable }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/install_cargo_portable.sh
       # maturin runs plain cargo, so cargo-portable hands it the C compiler and
       # linker through the environment.
       - if: ${{ matrix.portable && matrix.container == 'off' }}
