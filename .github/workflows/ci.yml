@@ -50,19 +50,19 @@ jobs:
             container: "off"
             portable: x86_64-unknown-linux-musl
             manylinux: musllinux_1_2
-          # cargo-portable bundles no Clang for 32-bit hosts, so i686 builds
-          # with GCC in maturin's manylinux2014 image, and the PyPy ABIs only
-          # the manylinux_2_28 image has are built there.
           - target: i686-unknown-linux-gnu
             runner: ubuntu-26.04
             pgo: true
             image: quay.io/pypa/manylinux_2_28_i686
             platform: linux/386
+            container: "off"
+            portable: i686-unknown-linux-gnu.2.17
             manylinux: "2_17"
             pypy: pypy3.11 pypy3.12
-            # Docker's seccomp profile on ubuntu-26.04 breaks name resolution
-            # in the 32-bit manylinux images.
-            docker-options: --security-opt seccomp=unconfined
+          # maturin cross-compiles PyPy only for the ABI each Python version
+          # came out with (pp73 for 3.11, pp80 for 3.12), and cargo-portable
+          # bundles no Clang for 32-bit hosts, so the later ABIs build with GCC
+          # in the manylinux_2_28 image, which has them.
           - target: i686-unknown-linux-gnu
             runner: ubuntu-26.04
             pgo: true
@@ -471,7 +471,7 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install beta --profile minimal --no-self-update
-      - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
         with:
           tool: cargo-about
           fallback: none
