@@ -2,6 +2,12 @@
 
 [Semantic Versioning](https://semver.org/)
 
+## [0.3.21] - 2026-12-19
+
+- Add a wheel for 32-bit Armv6 Linux, for Raspberry Pi OS on the Raspberry Pi 1 and Zero.
+- The armv7 and ppc64le wheels for glibc older than 2.28 now use mimalloc too, so they minify as fast as the others. Only the ppc64 wheel and the s390x wheel for glibc older than 2.28 keep the system allocator.
+- Each Linux architecture now has one glibc wheel, tagged `manylinux_2_17` (`manylinux_2_31` on RISC-V), in place of separate `manylinux_2_17` and `manylinux_2_28` wheels. It runs on the same systems and just as fast. s390x keeps both.
+
 ## [0.3.20] - 2026-12-17
 
 - Build the wheels with profile-guided optimization and mimalloc. Minifying is about 30% faster on glibc Linux, 42-54% faster on macOS and Windows, and about 60% faster on musl. The process takes 7-13 MiB more memory on Linux and 2-6 MiB more on Windows. The manylinux2014 wheels for armv7, ppc64, ppc64le and s390x keep the system allocator.
