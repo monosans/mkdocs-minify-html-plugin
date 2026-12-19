@@ -18,6 +18,9 @@ jobs:
     needs:
       - licenses
     runs-on: ${{ matrix.runner }}
+    env:
+      # renovate: datasource=github-releases depName=messense/cargo-portable extractVersion=^v(?<version>.+)$
+      CARGO_PORTABLE_VERSION: 0.7.3
     strategy:
       matrix:
         include:
@@ -96,6 +99,21 @@ jobs:
           # - target: arm-unknown-linux-musleabihf
           #   runner: ubuntu-26.04
           #   manylinux: musllinux_1_2
+          # Raspberry Pi OS on the Pi 1 and Zero. PyPI takes no manylinux tag
+          # for Armv6, so the wheel is linux_armv6l, linked by cargo-portable
+          # against glibc 2.17 instead of in a manylinux image. Its Clang is new
+          # enough for mimalloc. It trains and is tested on an Armv7 CPU, which
+          # runs Armv6 code, and pip there installs it only for the
+          # linux_armv6l platform it's asked for.
+          - target: arm-unknown-linux-gnueabihf
+            runner: ubuntu-26.04
+            pgo: true
+            image: quay.io/pypa/manylinux_2_31_armv7l
+            platform: linux/arm/v7
+            qemu: true
+            container: "off"
+            portable: arm-unknown-linux-gnueabihf.2.17
+            pip-platform: linux_armv6l
           - target: armv7-unknown-linux-gnueabihf
             runner: ubuntu-26.04
             pgo: true
@@ -278,6 +296,27 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: third-party-licenses
+      # clang false leaves the compiler to cargo-portable, which then uses the
+      # Clang it bundles instead of the runner's older one.
+      - if: ${{ matrix.portable }}
+        uses: messense/setup-cargo-portable@50060d1451cba7ab988ffee5b792d51bda57d1e9 # v1
+        with:
+          version: ${{ env.CARGO_PORTABLE_VERSION }}
+          clang: "false"
+      # maturin runs plain cargo, so cargo-portable hands it the C compiler and
+      # linker through the environment. The PATH it would extend only serves
+      # Autotools builds, which there are none of.
+      - if: ${{ matrix.portable }}
+        env:
+          PORTABLE_TARGET: ${{ matrix.portable }}
+          RUST_TARGET: ${{ matrix.target }}
+        run: |
+          rustup toolchain install beta --profile minimal --target "${RUST_TARGET}" --no-self-update
+          exports="$(cargo +beta portable env --target "${PORTABLE_TARGET}" | grep -v '^export PATH=')"
+          eval "${exports}"
+          sed 's/^export \([A-Za-z0-9_]*\)=.*/\1/' <<< "${exports}" | while read -r name; do
+            echo "${name}=${!name}"
+          done >> "${GITHUB_ENV}"
       # Profile-guided optimization: an instrumented wheel minifies the pages of
       # built MkDocs sites and records which code is hot, and every wheel of the
       # target is compiled with that profile. The sites cover Material with
@@ -340,9 +379,11 @@ jobs:
         env:
           PGO_IMAGE: ${{ matrix.image }}
           PGO_PLATFORM: ${{ matrix.platform }}
+          PIP_PLATFORM: ${{ matrix.pip-platform }}
         run: >-
           docker run --rm --platform "${PGO_PLATFORM}" --volume "${PWD}:/io:ro" --workdir /io
           --volume "${PWD}/pgo/profiles:/profiles" --env LLVM_PROFILE_FILE=/profiles/%p-%m.profraw
+          ${PIP_PLATFORM:+--env PIP_PLATFORM="${PIP_PLATFORM}" --env PIP_ONLY_BINARY=:all:}
           "${PGO_IMAGE}" sh -c '
           python=/opt/python/cp314-cp314/bin/python
           && "${python}" -m pip install --quiet --root-user-action=ignore --no-deps --no-index --find-links pgo --target /site mkdocs-minify-html-plugin
@@ -380,6 +421,7 @@ jobs:
       - if: ${{ matrix.image }}
         env:
           IMAGE: ${{ matrix.image }}
+          PIP_PLATFORM: ${{ matrix.pip-platform }}
           PLATFORM: ${{ matrix.platform }}
           # Docker 29.4.2 on the runners blocks socketcall, which the 32-bit
           # glibc in the i686 image resolves names with:
@@ -389,6 +431,8 @@ jobs:
           uv export --no-default-groups --group test --no-emit-project --locked
           --output-file test-requirements.txt
           && docker run --rm --platform "${PLATFORM}" ${SECCOMP:+--security-opt "${SECCOMP}"}
+          ${PIP_PLATFORM:+--env PIP_PLATFORM="${PIP_PLATFORM}" --env PIP_ONLY_BINARY=:all:
+          --env PIP_TARGET=/site --env PYTHONPATH=/site}
           --volume "${PWD}:/io:ro" --workdir /io "${IMAGE}" sh -c '
           /opt/python/cp314-cp314/bin/python -m venv /venv
           && /venv/bin/pip install --quiet --require-hashes --requirement test-requirements.txt
