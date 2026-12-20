@@ -2,6 +2,11 @@
 
 [Semantic Versioning](https://semver.org/)
 
+## [0.3.22] - 2026-12-20
+
+- The i686 and armv7 musl wheels are now built with profile-guided optimization too.
+- The s390x wheel for glibc older than 2.28 now uses mimalloc too, so it minifies as fast as the others. s390x now has one glibc wheel, tagged `manylinux_2_17`, like the other architectures. Only the ppc64 wheel keeps the system allocator.
+
 ## [0.3.21] - 2026-12-19
 
 - Add a wheel for 32-bit Armv6 Linux, for Raspberry Pi OS on the Raspberry Pi 1 and Zero.
