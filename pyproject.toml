@@ -51,7 +51,7 @@ dependencies = ["mkdocs>=1.4,<=1.6.1", "typing-extensions>=4.4; python_version<'
 
 [dependency-groups]
 dev = [
-  "mypy==2.4.1",
+  "mypy==2.5.0",
   "ruff==0.17.7",
   { include-group = "test" },
 ]
