@@ -771,7 +771,7 @@ dependencies = [
 
 [[package]]
 name = "mkdocs-minify-html-plugin"
-version = "0.3.22"
+version = "0.3.23"
 dependencies = [
  "mimalloc",
  "minify-html",

@@ -2,6 +2,10 @@
 
 [Semantic Versioning](https://semver.org/)
 
+## [0.3.23] - 2026-12-22
+
+- The ppc64 wheel now uses mimalloc like all the other wheels, instead of the system allocator.
+
 ## [0.3.22] - 2026-12-20
 
 - The i686 and armv7 musl wheels are now built with profile-guided optimization too.
