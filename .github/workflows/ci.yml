@@ -364,7 +364,7 @@ jobs:
           # https://github.com/rust-lang/rust/issues/150123
           RUSTFLAGS: ${{ env.PGO_RUSTFLAGS || '-Cprofile-generate' }}${{ matrix.target == 'aarch64-pc-windows-msvc' && ' -Clinker=rust-lld' || '' }}
         with:
-          maturin-version: 1.16.0
+          maturin-version: 1.17.0
           args: --interpreter 3.14 --out pgo --release
           target: ${{ matrix.target }}
           manylinux: ${{ matrix.manylinux || 'auto' }}
@@ -406,7 +406,7 @@ jobs:
         with:
           # Without a pin maturin-action takes the newest maturin that
           # build-system.requires allows, bypassing Renovate's cooldown.
-          maturin-version: 1.16.0
+          maturin-version: 1.17.0
           # matrix.pypy lists the PyPy interpreters to build for: by name where
           # uv or the image has one of them, by path to each ABI in the
           # manylinux_2_28 images. matrix.pypy-only builds just those.
@@ -701,7 +701,7 @@ jobs:
           name: third-party-licenses
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1
         with:
-          maturin-version: 1.16.0
+          maturin-version: 1.17.0
           command: sdist
           args: --out dist
           rust-toolchain: beta
