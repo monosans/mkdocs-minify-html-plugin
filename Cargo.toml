@@ -23,11 +23,9 @@ crate-type = ["cdylib"]
 name = "_minify_html"
 
 [dependencies]
-# Microsoft keeps these bindings in the mimalloc repository and doesn't publish
-# them on crates.io. main3, the default branch Renovate follows, is stable v3.
 # A library that Python loads at run time needs the local-dynamic TLS model.
-mimalloc = { git = "https://github.com/microsoft/mimalloc", rev = "2ee7ccfd8929cb22178d678b9855fdf1b10327b0", features = [
-  "local_dynamic_tls"
+mimalloc = { version = "=3.7.3", features = [
+  "local_dynamic_tls",
 ], optional = true }
 minify-html = "=0.18.1"
 pyo3 = "=0.30.1"

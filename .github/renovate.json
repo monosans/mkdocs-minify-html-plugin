@@ -92,7 +92,7 @@
     },
     { "matchCurrentVersion": "!/^0/", "matchUpdateTypes": ["minor"], "automerge": true },
     {
-      "description": "Patch, digest, lock file and replacement updates merge themselves once CI passes. digest is the git rev of mimalloc, which every wheel build compiles",
+      "description": "Patch, digest, lock file and replacement updates merge themselves once CI passes",
       "matchUpdateTypes": ["digest", "lockFileMaintenance", "patch", "replacement"],
       "automerge": true
     },
@@ -105,7 +105,7 @@
     },
     { "matchManagers": ["github-actions", "pre-commit"], "automerge": true },
     {
-      "description": "git-refs gives a commit no release timestamp, so a cooldown would hold back every new commit of a git dependency (mimalloc, the PGO training data) forever",
+      "description": "git-refs gives a commit no release timestamp, so a cooldown would hold back every new commit of the PGO training data forever",
       "matchDatasources": ["git-refs"],
       "minimumReleaseAge": null
     },
