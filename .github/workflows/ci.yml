@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     env:
       # renovate: datasource=github-releases depName=messense/cargo-portable extractVersion=^v(?<version>.+)$
-      CARGO_PORTABLE_VERSION: 0.11.2
+      CARGO_PORTABLE_VERSION: 0.11.5
       CARGO_PORTABLE_TARGET: ${{ matrix.portable }}
     strategy:
       matrix:
@@ -289,7 +289,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/install_cargo_portable.sh
       - if: ${{ matrix.mold }}
-        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
+        uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2.91.12
         with:
           tool: mold
           fallback: none
@@ -364,7 +364,7 @@ jobs:
           # https://github.com/rust-lang/rust/issues/150123
           RUSTFLAGS: ${{ env.PGO_RUSTFLAGS || '-Cprofile-generate' }}${{ matrix.target == 'aarch64-pc-windows-msvc' && ' -Clinker=rust-lld' || '' }}
         with:
-          maturin-version: 1.17.0
+          maturin-version: 1.17.3
           args: --interpreter 3.14 --out pgo --release
           target: ${{ matrix.target }}
           manylinux: ${{ matrix.manylinux || 'auto' }}
@@ -406,7 +406,7 @@ jobs:
         with:
           # Without a pin maturin-action takes the newest maturin that
           # build-system.requires allows, bypassing Renovate's cooldown.
-          maturin-version: 1.17.0
+          maturin-version: 1.17.3
           # matrix.pypy lists the PyPy interpreters to build for: by name where
           # uv or the image has one of them, by path to each ABI in the
           # manylinux_2_28 images. matrix.pypy-only builds just those.
@@ -490,7 +490,7 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install beta --profile minimal --no-self-update
-      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
+      - uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2.91.12
         with:
           tool: cargo-about
           fallback: none
@@ -690,7 +690,7 @@ jobs:
           name: third-party-licenses
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1
         with:
-          maturin-version: 1.17.0
+          maturin-version: 1.17.3
           command: sdist
           args: --out dist
           rust-toolchain: beta
